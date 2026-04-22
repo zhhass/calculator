@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Калькулятор</title>
+  <style>
+    body {
+      margin: 0;
+      background: #111;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: monospace;
+    }
+
+    .calc {
+      background: #1a1a1a;
+      border-radius: 24px;
+      padding: 24px;
+      width: 280px;
+    }
+
+    .display {
+      background: #111;
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      text-align: right;
+    }
+
+    .expr {
+      font-size: 13px;
+      color: #555;
+      min-height: 18px;
+    }
+
+    .number {
+      font-size: 36px;
+      color: #f0f0f0;
+      font-weight: bold;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      font-family: monospace;
+      font-size: 16px;
+      font-weight: bold;
+      height: 56px;
+      cursor: pointer;
+    }
+
+    button:active {
+      transform: scale(0.93);
+    }
+
+    .btn-num { background: #2c2c2c; color: #e8e8e8; }
+    .btn-op  { background: #3a3a3a; color: #f0a500; }
+    .btn-eq  { background: #f0a500; color: #1a1a1a; grid-column: span 2; }
+    .btn-zero { grid-column: span 2; }
+  </style>
+</head>
+<body>
+
+  <div class="calc">
+    <div class="display">
+      <div class="expr" id="expr"></div>
+      <div class="number" id="screen">0</div>
+    </div>
+    <div class="buttons">
+      <button class="btn-op" onclick="ac()">AC</button>
+      <button class="btn-op" onclick="sign()">+/-</button>
+      <button class="btn-op" onclick="percent()">%</button>
+      <button class="btn-op" onclick="op('÷')">÷</button>
+
+      <button class="btn-num" onclick="num('7')">7</button>
+      <button class="btn-num" onclick="num('8')">8</button>
+      <button class="btn-num" onclick="num('9')">9</button>
+      <button class="btn-op" onclick="op('×')">×</button>
+
+      <button class="btn-num" onclick="num('4')">4</button>
+      <button class="btn-num" onclick="num('5')">5</button>
+      <button class="btn-num" onclick="num('6')">6</button>
+      <button class="btn-op" onclick="op('−')">−</button>
+
+      <button class="btn-num" onclick="num('1')">1</button>
+      <button class="btn-num" onclick="num('2')">2</button>
+      <button class="btn-num" onclick="num('3')">3</button>
+      <button class="btn-op" onclick="op('+')">+</button>
+
+      <button class="btn-num btn-zero" onclick="num('0')">0</button>
+      <button class="btn-num" onclick="dot()">.</button>
+      <button class="btn-eq" onclick="calc()">=</button>
+    </div>
+  </div>
+
+  <script>
+    let cur = '0', prev = '', operator = '', newNum = false;
+
+    const screen = document.getElementById('screen');
+    const expr = document.getElementById('expr');
+
+    function num(d) {
+      if (newNum) { cur = d; newNum = false; }
+      else cur = cur === '0' ? d : cur + d;
+      screen.textContent = cur;
+    }
+
+    function dot() {
+      if (newNum) { cur = '0.'; newNum = false; }
+      else if (!cur.includes('.')) cur += '.';
+      screen.textContent = cur;
+    }
+
+    function op(o) {
+      if (operator && !newNum) calc(true);
+      prev = cur; operator = o; newNum = true;
+      expr.textContent = prev + ' ' + o;
+    }
+
+    function calc(chain) {
+      if (!operator || (!chain && newNum)) return;
+      const a = parseFloat(prev), b = parseFloat(cur);
+      let r;
+      if (operator === '+') r = a + b;
+      else if (operator === '−') r = a - b;
+      else if (operator === '×') r = a * b;
+      else if (operator === '÷') r = b !== 0 ? a / b : 'Ошибка';
+      if (!chain) expr.textContent = prev + ' ' + operator + ' ' + cur + ' =';
+      cur = String(r); operator = ''; newNum = true;
+      screen.textContent = cur;
+    }
+
+    function ac() {
+      cur = '0'; prev = ''; operator = ''; newNum = false;
+      screen.textContent = '0'; expr.textContent = '';
+    }
+
+    function sign() {
+      cur = String(parseFloat(cur) * -1);
+      screen.textContent = cur;
+    }
+
+    function percent() {
+      cur = String(parseFloat(cur) / 100);
+      screen.textContent = cur;
+    }
+  </script>
+
+</body>
+</html>
